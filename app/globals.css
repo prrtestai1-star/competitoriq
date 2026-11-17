@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-emerald: var(--emerald);
+  --color-amber: var(--amber);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: dark;
+  --background: oklch(0.14 0.03 265);
+  --foreground: oklch(0.96 0.01 250);
+  --card: oklch(0.19 0.035 265 / 0.6);
+  --card-foreground: oklch(0.96 0.01 250);
+  --popover: oklch(0.18 0.035 265);
+  --popover-foreground: oklch(0.96 0.01 250);
+  --primary: oklch(0.66 0.2 258);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.24 0.04 265);
+  --secondary-foreground: oklch(0.96 0.01 250);
+  --muted: oklch(0.23 0.035 265);
+  --muted-foreground: oklch(0.72 0.03 255);
+  --accent: oklch(0.26 0.05 270);
+  --accent-foreground: oklch(0.96 0.01 250);
+  --destructive: oklch(0.68 0.2 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.66 0.2 258);
+  --cyan: oklch(0.8 0.13 210);
+  --violet: oklch(0.65 0.22 295);
+  --emerald: oklch(0.77 0.15 163);
+  --amber: oklch(0.8 0.14 75);
+  --chart-1: oklch(0.66 0.2 258);
+  --chart-2: oklch(0.8 0.13 210);
+  --chart-3: oklch(0.65 0.22 295);
+  --chart-4: oklch(0.77 0.15 163);
+  --chart-5: oklch(0.8 0.14 75);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, oklch(0.45 0.2 265 / 0.22), transparent 60%),
+      radial-gradient(50rem 35rem at 100% 0%, oklch(0.45 0.22 295 / 0.18), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 110%, oklch(0.55 0.13 210 / 0.12), transparent 60%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, oklch(0.22 0.04 265 / 0.7), oklch(0.17 0.03 265 / 0.55));
+    border: 1px solid oklch(1 0 0 / 0.08);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.06),
+      0 20px 40px -24px oklch(0 0 0 / 0.6);
+    backdrop-filter: blur(16px);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(oklch(1 0 0 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(1 0 0 / 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, var(--cyan), var(--primary), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .glass {
+    backdrop-filter: none;
+    break-inside: avoid;
+  }
+}
