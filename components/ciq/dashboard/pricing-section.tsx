@@ -17,7 +17,11 @@ export function PricingSection({ result }: { result: AnalysisResult }) {
   const activeSeries = hoveredSeries ?? highlighted
   const history = useMemo(() => result.price.history.slice(-range), [result.price.history, range])
   const allPrices = result.competitors.map((c) => c.price).sort((a, b) => a - b)
-  const median = allPrices.length ? allPrices[Math.floor(allPrices.length / 2)] : null
+  const median = allPrices.length
+    ? allPrices.length % 2 === 0
+      ? (allPrices[allPrices.length / 2 - 1] + allPrices[allPrices.length / 2]) / 2
+      : allPrices[Math.floor(allPrices.length / 2)]
+    : null
   const avg = result.price.avgCompetitorPrice
   const gap = result.request.targetPrice - avg
   const forecastData = result.forecast.points.map((point) => ({
