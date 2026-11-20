@@ -64,12 +64,14 @@ export function SectionHeader({
 
 export function ScoreRing({
   value,
+  progress = value,
   size = 160,
   stroke = 12,
   label,
   color = 'var(--primary)',
 }: {
   value: number
+  progress?: number
   size?: number
   stroke?: number
   label?: string
@@ -77,7 +79,7 @@ export function ScoreRing({
 }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  const offset = c - (value / 100) * c
+  const offset = c - (progress / 100) * c
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" role="img" aria-label={`${label ?? 'Score'}: ${value} out of 100`}>
@@ -102,8 +104,8 @@ export function ScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-4xl font-semibold tabular-nums">{value}</span>
-        {label && <span className="text-xs text-muted-foreground">{label}</span>}
+        <span className={cn('font-mono font-semibold tabular-nums', size <= 72 ? 'text-sm' : 'text-4xl')}>{value}</span>
+        {label && <span className={cn('text-muted-foreground', size <= 72 ? 'text-[8px]' : 'text-xs')}>{label}</span>}
       </div>
     </div>
   )

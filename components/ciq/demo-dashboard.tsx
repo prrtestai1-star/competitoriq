@@ -10,6 +10,7 @@ import { MarketSection } from './dashboard/market-section'
 import { PricingSection } from './dashboard/pricing-section'
 import { VoiceSection } from './dashboard/voice-section'
 import { ProductStrategy } from './dashboard/product-strategy'
+import { FloatingTools } from './dashboard/floating-tools'
 
 const NAV = [
   { id: 'overview', label: 'Executive overview', icon: LayoutDashboard },
@@ -35,6 +36,7 @@ function downloadCsv(result: AnalysisResult) {
 
 export function DemoDashboard({ result }: { result: AnalysisResult }) {
   const [active, setActive] = useState('overview')
+  const [scrollProgress, setScrollProgress] = useState(0)
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
@@ -44,8 +46,46 @@ export function DemoDashboard({ result }: { result: AnalysisResult }) {
     return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    document.documentElement.classList.add('ciq-motion-ready')
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' })
+    document.querySelectorAll('.dashboard-reveal').forEach((section) => revealObserver.observe(section))
+    return () => {
+      revealObserver.disconnect()
+      document.documentElement.classList.remove('ciq-motion-ready')
+    }
+  }, [])
+
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        const available = document.documentElement.scrollHeight - window.innerHeight
+        setScrollProgress(available > 0 ? (window.scrollY / available) * 100 : 0)
+        frame = 0
+      })
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
-    <div className="min-h-dvh text-foreground">
+    <div className="dashboard-shell min-h-dvh text-foreground">
+      <div className="scroll-progress no-print" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress / 100})` }} /></div>
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-white/[0.07] bg-[#080c16]/90 px-4 py-5 backdrop-blur-xl lg:flex">
         <Link href="/" className="flex items-center gap-3 rounded-xl px-2 py-1" aria-label="COMPETITORIQ home">
           <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan via-primary to-violet shadow-[0_0_22px_-5px_var(--primary)]"><Radar className="size-5 text-primary-foreground" /></span>
@@ -77,15 +117,15 @@ export function DemoDashboard({ result }: { result: AnalysisResult }) {
         </header>
 
         <main className="mx-auto max-w-[1500px] px-4 pb-12 pt-6 md:px-7 md:pt-8">
-          <div className="mb-6 overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top_right,oklch(0.4_0.18_285_/_0.17),transparent_45%),linear-gradient(120deg,oklch(0.19_0.04_265_/_0.88),oklch(0.15_0.035_265_/_0.8))] p-5 md:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="dashboard-hero mb-6 overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top_right,oklch(0.4_0.18_285_/_0.17),transparent_45%),linear-gradient(120deg,oklch(0.19_0.04_265_/_0.88),oklch(0.15_0.035_265_/_0.8))] p-5 md:p-7">
+            <div className="relative z-[1] flex flex-wrap items-start justify-between gap-5">
               <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><DemoBadge/><span className="text-[10px] text-muted-foreground">Amazon India · Electronics · True wireless earbuds</span></div><h1 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">Market intelligence <span className="text-gradient">dashboard</span></h1><p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground md:text-sm">A decision-ready view of the opportunity for <strong className="font-medium text-foreground">{result.request.productName}</strong>. Sample data only — no live Amazon research.</p></div>
               <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/10 px-4 py-3"><span className="flex size-9 items-center justify-center rounded-lg bg-cyan/10 text-cyan"><Activity className="size-4"/></span><div><p className="text-[10px] text-muted-foreground">Analysis refreshed</p><p className="mt-0.5 text-xs font-medium">Demo snapshot · 12 months</p></div></div>
             </div>
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4 text-[10px] text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Command className="size-3 text-cyan"/>Prepared for sellers</span><span className="text-white/20">·</span><span className="inline-flex items-center gap-1.5"><Sparkles className="size-3 text-violet"/>AI-generated recommendations</span><span className="text-white/20">·</span><span className="inline-flex items-center gap-1.5"><ArrowDownToLine className="size-3 text-emerald"/>Exportable competitor data</span></div>
+            <div className="relative z-[1] mt-5 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4 text-[10px] text-muted-foreground"><span className="inline-flex items-center gap-1.5"><Command className="size-3 text-cyan"/>Prepared for sellers</span><span className="text-white/20">·</span><span className="inline-flex items-center gap-1.5"><Sparkles className="size-3 text-violet"/>AI-generated recommendations</span><span className="text-white/20">·</span><span className="inline-flex items-center gap-1.5"><ArrowDownToLine className="size-3 text-emerald"/>Exportable competitor data</span></div>
           </div>
 
-          <nav aria-label="Dashboard sections" className="no-print mb-7 -mx-4 overflow-x-auto border-y border-white/[0.07] bg-[#090d18]/50 px-4 py-2 backdrop-blur-xl lg:hidden"><ul className="flex min-w-max gap-1">{NAV.map(({ id, label }) => <li key={id}><a href={`#${id}`} aria-current={active === id ? 'location' : undefined} className={`block whitespace-nowrap rounded-lg px-3 py-2 text-[11px] transition ${active === id ? 'bg-cyan/10 text-cyan' : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'}`}>{label}</a></li>)}</ul></nav>
+          <nav aria-label="Dashboard sections" className="no-print sticky top-14 z-20 mb-7 -mx-4 overflow-x-auto border-y border-white/[0.07] bg-[#090d18]/85 px-4 py-2 backdrop-blur-xl lg:hidden"><ul className="flex min-w-max gap-1">{NAV.map(({ id, label }) => <li key={id}><a href={`#${id}`} aria-current={active === id ? 'location' : undefined} className={`block whitespace-nowrap rounded-lg px-3 py-2 text-[11px] transition ${active === id ? 'bg-cyan/10 text-cyan' : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'}`}>{label}</a></li>)}</ul></nav>
 
           <div className="flex flex-col gap-12 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
             <OverviewSection result={result}/>
@@ -97,6 +137,7 @@ export function DemoDashboard({ result }: { result: AnalysisResult }) {
           <footer className="mt-12 border-t border-white/[0.07] pt-5 text-[10px] leading-relaxed text-muted-foreground"><p>DEMO DATA · This dashboard presents illustrative sample data and AI-generated estimates only. It is not live marketplace research and must not be used as verified market evidence. Confirm decisions with current, independent research.</p><p className="mt-2">Forecasts are estimates with uncertainty, not guaranteed outcomes. No Supabase credentials or service secrets are exposed in this demo view.</p></footer>
         </main>
       </div>
+      <FloatingTools sections={NAV} />
     </div>
   )
 }

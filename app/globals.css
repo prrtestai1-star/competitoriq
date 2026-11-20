@@ -76,6 +76,7 @@
 }
 
 @layer base {
+  html { scroll-behavior: smooth; }
   * {
     @apply border-border outline-ring/50;
   }
@@ -110,6 +111,243 @@
     background-clip: text;
     color: transparent;
   }
+}
+
+@keyframes ciq-orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3.5vw, -2.5vh, 0) scale(1.08); }
+}
+
+@keyframes ciq-marker-in {
+  from { opacity: 0.2; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ciq-card-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ciq-trend-arrive {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ciq-skeleton-shimmer {
+  to { background-position: -200% 0; }
+}
+
+@keyframes ciq-row-highlight {
+  from { background-color: oklch(0.8 0.13 210 / 0.1); }
+  to { background-color: transparent; }
+}
+
+.dashboard-shell {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.dashboard-shell::before,
+.dashboard-shell::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: min(44rem, 72vw);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(92px);
+  opacity: 0.13;
+  animation: ciq-orb-drift 34s ease-in-out infinite;
+}
+
+.dashboard-shell::before {
+  top: 4rem;
+  left: 10rem;
+  background: radial-gradient(circle, var(--cyan), transparent 67%);
+}
+
+.dashboard-shell::after {
+  right: -12rem;
+  bottom: 3rem;
+  background: radial-gradient(circle, var(--violet), transparent 68%);
+  animation-delay: -17s;
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--cyan), var(--primary), var(--violet));
+  box-shadow: 0 0 10px oklch(0.8 0.13 210 / 0.65);
+  will-change: transform;
+}
+
+.dashboard-hero {
+  position: relative;
+}
+
+.dashboard-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: linear-gradient(oklch(1 0 0 / 0.09) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.09) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(120deg, black, transparent 85%);
+}
+
+html.ciq-motion-ready .dashboard-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 560ms ease, transform 560ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+html.ciq-motion-ready .dashboard-reveal.is-visible > div:not(:first-child) .glass {
+  animation: ciq-card-arrive 520ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+html.ciq-motion-ready .dashboard-reveal.is-visible > div:not(:first-child) .glass:nth-child(2) { animation-delay: 55ms; }
+html.ciq-motion-ready .dashboard-reveal.is-visible > div:not(:first-child) .glass:nth-child(3) { animation-delay: 110ms; }
+html.ciq-motion-ready .dashboard-reveal.is-visible > div:not(:first-child) .glass:nth-child(4) { animation-delay: 165ms; }
+html.ciq-motion-ready .dashboard-reveal.is-visible > div:not(:first-child) .glass:nth-child(5) { animation-delay: 220ms; }
+
+html.ciq-motion-ready .dashboard-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-reveal > div:first-child > p:first-child::after {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-left: 9px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  box-shadow: 0 0 8px oklch(0.8 0.13 210 / 0.4);
+}
+
+.dashboard-shell .glass {
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dashboard-shell [role="progressbar"] > div {
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.dashboard-shell .feature-comparison-row {
+  transition: background-color 180ms ease;
+}
+
+.dashboard-shell .feature-comparison-row:hover {
+  background: oklch(0.8 0.13 210 / 0.045);
+}
+
+.dashboard-shell .feature-comparison-row td > span {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.dashboard-shell .feature-comparison-row:hover td > span[aria-label="Included"] {
+  transform: scale(1.35);
+  box-shadow: 0 0 10px var(--emerald);
+}
+
+.dashboard-shell .competitor-row {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.dashboard-shell .dashboard-sort-rows .competitor-row {
+  animation: ciq-row-highlight 620ms ease-out both;
+}
+
+.dashboard-shell .dashboard-sort-rows .competitor-row:nth-child(2) { animation-delay: 35ms; }
+.dashboard-shell .dashboard-sort-rows .competitor-row:nth-child(3) { animation-delay: 70ms; }
+.dashboard-shell .dashboard-sort-rows .competitor-row:nth-child(4) { animation-delay: 105ms; }
+.dashboard-shell .dashboard-trend-icon {
+  transform-origin: center;
+}
+
+.dashboard-reveal.is-visible .dashboard-trend-icon {
+  animation: ciq-trend-arrive 520ms ease-out both;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(100deg, oklch(1 0 0 / 0.035) 25%, oklch(1 0 0 / 0.09) 40%, oklch(1 0 0 / 0.035) 60%);
+  background-size: 200% 100%;
+  animation: ciq-skeleton-shimmer 1.5s linear infinite;
+}
+
+.dashboard-shell .dashboard-sentiment-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.dashboard-reveal.is-visible .dashboard-sentiment-bar {
+  transform: scaleX(1);
+}
+
+.dashboard-shell :where(button, a, input) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard-shell :where(button, a, input):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.dashboard-reveal.is-visible .feature-comparison-row td > span[aria-label="Included"] {
+  animation: ciq-marker-in 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-shell .glass:hover {
+    transform: translateY(-2px);
+    border-color: oklch(0.8 0.13 210 / 0.2);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 24px 44px -24px oklch(0 0 0 / 0.72), 0 0 26px -18px var(--cyan);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .dashboard-shell svg circle { transition-duration: 0.01ms !important; }
+  .dashboard-shell::before,
+  .dashboard-shell::after,
+  .dashboard-shell .dashboard-sort-rows .competitor-row,
+  .dashboard-shell .dashboard-trend-icon,
+  .dashboard-shell .feature-comparison-row td > span[aria-label="Included"],
+  .dashboard-shell .skeleton-shimmer,
+  .dashboard-shell .glass,
+  .dashboard-reveal,
+  .dashboard-shell .dashboard-sentiment-bar,
+  .scroll-progress span {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.ciq-motion-ready .dashboard-reveal > div:not(:first-child) .glass {
+    animation: none !important;
+  }
+  html.ciq-motion-ready .dashboard-reveal.is-visible .feature-comparison-row td > span[aria-label="Included"] {
+    animation: none !important;
+  }
+  html.ciq-motion-ready .dashboard-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .dashboard-shell .dashboard-sentiment-bar { transform: none; }
 }
 
 @media print {

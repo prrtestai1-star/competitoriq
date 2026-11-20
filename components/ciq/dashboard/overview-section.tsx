@@ -1,33 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { AnimatedCounter } from './animated-counter'
+import { AnimatedScoreRing } from './animated-score-ring'
 import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, CircleAlert, Crosshair, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import type { AnalysisResult } from '@/lib/types'
-import { GlassCard, MetricBar, ScoreRing } from '../primitives'
-
-function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = useState(0)
-  useEffect(() => {
-    let frame = 0
-    const duration = 900
-    const start = performance.now()
-    let raf = 0
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setDisplay(Math.round(value * eased))
-      if (progress < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value])
-  return <>{display}{suffix}</>
-}
+import { GlassCard, MetricBar } from '../primitives'
 
 export function OverviewSection({ result }: { result: AnalysisResult }) {
   const { executive, market, recommendations, price } = result
   return (
-    <section id="overview" aria-labelledby="overview-title" className="scroll-mt-28">
+    <section id="overview" aria-labelledby="overview-title" className="dashboard-reveal scroll-mt-28">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan">01 / Executive overview</p>
@@ -44,7 +26,7 @@ export function OverviewSection({ result }: { result: AnalysisResult }) {
         <GlassCard className="relative flex min-h-64 flex-col items-center justify-center overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,oklch(0.55_0.2_260_/_0.12),transparent_65%)]" />
           <div className="relative flex items-center gap-6">
-            <ScoreRing value={executive.opportunityScore} size={144} label="Opportunity" />
+            <AnimatedScoreRing value={executive.opportunityScore} size={144} label="Opportunity" />
             <div className="max-w-48">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">AI verdict</p>
               <h3 className="mt-2 text-xl font-semibold text-emerald">{executive.verdict}</h3>
@@ -52,9 +34,9 @@ export function OverviewSection({ result }: { result: AnalysisResult }) {
             </div>
           </div>
           <div className="relative mt-5 grid w-full grid-cols-3 divide-x divide-border border-t border-border pt-4 text-center">
-            <div><p className="font-mono text-xl font-semibold"><Counter value={executive.confidence} suffix="%" /></p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Confidence</p></div>
-            <div><p className="font-mono text-xl font-semibold"><Counter value={executive.evidenceCoverage} suffix="%" /></p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Coverage</p></div>
-            <div><p className="font-mono text-xl font-semibold"><Counter value={executive.dataPoints} /></p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Signals</p></div>
+            <div className="flex flex-col items-center justify-center gap-1"><AnimatedScoreRing value={executive.confidence} size={62} stroke={5} label="Confidence" /><span className="sr-only">Confidence score</span></div>
+            <div><p className="font-mono text-xl font-semibold"><AnimatedCounter value={executive.evidenceCoverage} suffix="%" /></p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Coverage</p></div>
+            <div><p className="font-mono text-xl font-semibold"><AnimatedCounter value={executive.dataPoints} /></p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Signals</p></div>
           </div>
         </GlassCard>
 
@@ -81,15 +63,15 @@ export function OverviewSection({ result }: { result: AnalysisResult }) {
               <Target className="size-4 text-emerald" />
             </div>
             <div className="mt-4"><p className="font-mono text-2xl font-semibold">₹{result.request.targetPrice.toLocaleString('en-IN')}</p><p className="mt-1 text-xs text-muted-foreground">Target · {price.positioning}</p></div>
-            <div className="mt-5 flex items-center gap-2 text-xs text-emerald"><ArrowDownRight className="size-4" />Suggested range ₹{price.suggestedMin.toLocaleString('en-IN')}–₹{price.suggestedMax.toLocaleString('en-IN')}</div>
+            <div className="mt-5 flex items-center gap-2 text-xs text-emerald"><ArrowDownRight className="dashboard-trend-icon size-4" />Suggested range ₹{price.suggestedMin.toLocaleString('en-IN')}–₹{price.suggestedMax.toLocaleString('en-IN')}</div>
           </GlassCard>
           <GlassCard className="flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground">Product viability</span>
               <ShieldCheck className="size-4 text-emerald" />
             </div>
-            <div className="mt-4"><p className="text-2xl font-semibold"><Counter value={executive.productViability} /><span className="text-sm text-muted-foreground"> / 100</span></p><p className="mt-1 text-xs text-muted-foreground">Strengths align with emerging customer needs</p></div>
-            <div className="mt-5 flex items-center gap-2 text-xs text-cyan"><ArrowUpRight className="size-4" />Potential to earn a clear niche</div>
+            <div className="mt-4"><p className="text-2xl font-semibold"><AnimatedCounter value={executive.productViability} /><span className="text-sm text-muted-foreground"> / 100</span></p><p className="mt-1 text-xs text-muted-foreground">Strengths align with emerging customer needs</p></div>
+            <div className="mt-5 flex items-center gap-2 text-xs text-cyan"><ArrowUpRight className="dashboard-trend-icon size-4" />Potential to earn a clear niche</div>
           </GlassCard>
         </div>
       </div>

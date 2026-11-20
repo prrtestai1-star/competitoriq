@@ -1,4 +1,7 @@
+'use client'
+
 import { CheckCircle2, MessageSquareQuote, ShieldAlert, Sparkles } from 'lucide-react'
+import { AnimatedCounter } from './animated-counter'
 import type { AnalysisResult } from '@/lib/types'
 import { GlassCard } from '../primitives'
 
@@ -6,7 +9,7 @@ export function VoiceSection({ result }: { result: AnalysisResult }) {
   const voice = result.voice
   const coverage = result.executive.evidenceCoverage
   return (
-    <section id="voice" aria-labelledby="voice-title" className="scroll-mt-28">
+    <section id="voice" aria-labelledby="voice-title" className="dashboard-reveal scroll-mt-28">
       <div className="mb-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan">04 / Customer voice intelligence</p>
         <h2 id="voice-title" className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Hear what buyers value — and what frustrates them</h2>
@@ -16,14 +19,14 @@ export function VoiceSection({ result }: { result: AnalysisResult }) {
         <GlassCard>
           <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Sentiment mix</h3><MessageSquareQuote className="size-4 text-cyan" /></div>
           <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-white/5" role="img" aria-label={`Positive ${voice.sentiment.positive}%, neutral ${voice.sentiment.neutral}%, negative ${voice.sentiment.negative}%`}>
-            <span className="bg-emerald" style={{ width: `${voice.sentiment.positive}%` }} /><span className="bg-cyan/70" style={{ width: `${voice.sentiment.neutral}%` }} /><span className="bg-rose-400" style={{ width: `${voice.sentiment.negative}%` }} />
+            <span className="dashboard-sentiment-bar bg-emerald" style={{ width: `${voice.sentiment.positive}%` }} /><span className="dashboard-sentiment-bar bg-cyan/70" style={{ width: `${voice.sentiment.neutral}%` }} /><span className="dashboard-sentiment-bar bg-rose-400" style={{ width: `${voice.sentiment.negative}%` }} />
           </div>
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
             <div><p className="font-mono text-2xl font-semibold text-emerald">{voice.sentiment.positive}%</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Positive</p></div>
             <div><p className="font-mono text-2xl font-semibold text-cyan">{voice.sentiment.neutral}%</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Neutral</p></div>
             <div><p className="font-mono text-2xl font-semibold text-rose-300">{voice.sentiment.negative}%</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Negative</p></div>
           </div>
-          <div className="mt-5 rounded-xl border border-border bg-white/[0.025] p-4"><div className="flex items-center justify-between text-xs"><span className="text-muted-foreground">Reviews analysed</span><span className="font-mono font-semibold">{voice.reviewsAnalysed.toLocaleString('en-IN')}</span></div><div className="mt-3 flex items-center justify-between text-xs"><span className="text-muted-foreground">Evidence coverage</span><span className="font-mono font-semibold">{coverage}%</span></div><div className="mt-2 h-1.5 rounded-full bg-white/5"><div className="h-full rounded-full bg-gradient-to-r from-cyan to-violet" style={{ width: `${coverage}%` }} /></div><p className="mt-2 text-[10px] text-muted-foreground">Demo review corpus · marketplace coverage may vary</p></div>
+          <div className="mt-5 rounded-xl border border-border bg-white/[0.025] p-4"><div className="flex items-center justify-between text-xs"><span className="text-muted-foreground">Reviews analysed</span><span className="font-mono font-semibold"><AnimatedCounter value={voice.reviewsAnalysed} format={(value) => value.toLocaleString('en-IN')} /></span></div><div className="mt-3 flex items-center justify-between text-xs"><span className="text-muted-foreground">Evidence coverage</span><span className="font-mono font-semibold">{coverage}%</span></div><div className="mt-2 h-1.5 rounded-full bg-white/5"><div className="h-full rounded-full bg-gradient-to-r from-cyan to-violet" style={{ width: `${coverage}%` }} /></div><p className="mt-2 text-[10px] text-muted-foreground">Demo review corpus · marketplace coverage may vary</p></div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <ThemeList title="What buyers like" items={voice.positives.slice(0, 3)} tone="emerald" />
             <ThemeList title="Common complaints" items={voice.complaints.slice(0, 3)} tone="rose" />

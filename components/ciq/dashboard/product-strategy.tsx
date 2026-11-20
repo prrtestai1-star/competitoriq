@@ -5,7 +5,7 @@ import { BulletList, GlassCard } from '../primitives'
 export function ProductStrategy({ result }: { result: AnalysisResult }) {
   const { product, recommendations, market } = result
   return <>
-    <section id="product" aria-labelledby="product-title" className="scroll-mt-28">
+    <section id="product" aria-labelledby="product-title" className="dashboard-reveal scroll-mt-28">
       <div className="mb-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan">05 / Product intelligence</p>
         <h2 id="product-title" className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Turn product signals into differentiation</h2>
@@ -19,7 +19,7 @@ export function ProductStrategy({ result }: { result: AnalysisResult }) {
       <div className="mt-4 grid gap-4 md:grid-cols-3">{product.differentiation.map((item, i) => <GlassCard key={item.title} className="relative overflow-hidden"><p className="font-mono text-[10px] uppercase tracking-wider text-cyan">Opportunity 0{i + 1}</p><h3 className="mt-2 text-sm font-semibold">{item.title}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{item.detail}</p><ArrowUpRight className="absolute right-5 top-5 size-4 text-cyan/60" /></GlassCard>)}</div>
     </section>
 
-    <section id="strategy" aria-labelledby="strategy-title" className="scroll-mt-28">
+    <section id="strategy" aria-labelledby="strategy-title" className="dashboard-reveal scroll-mt-28">
       <div className="mb-5">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan">06 / Competitive strategy</p>
         <h2 id="strategy-title" className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">A practical path to market</h2>
