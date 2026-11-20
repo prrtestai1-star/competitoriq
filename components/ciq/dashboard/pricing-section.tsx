@@ -13,6 +13,8 @@ export function PricingSection({ result }: { result: AnalysisResult }) {
   const [range, setRange] = useState<(typeof RANGES)[number]>(12)
   const [series, setSeries] = useState<string[]>([])
   const [highlighted, setHighlighted] = useState<string | null>(null)
+  const [hoveredSeries, setHoveredSeries] = useState<string | null>(null)
+  const activeSeries = hoveredSeries ?? highlighted
   const history = useMemo(() => result.price.history.slice(-range), [result.price.history, range])
   const allPrices = result.competitors.map((c) => c.price).sort((a, b) => a - b)
   const median = allPrices.length ? allPrices[Math.floor(allPrices.length / 2)] : null
@@ -41,10 +43,22 @@ export function PricingSection({ result }: { result: AnalysisResult }) {
             </div>
           </div>
           <div className="mb-3 flex flex-wrap gap-2">{result.competitors.map((c, i) => <button type="button" key={c.asin} aria-pressed={!series.includes(c.asin)} onClick={() => { if (series.includes(c.asin)) { setSeries((current) => current.filter((x) => x !== c.asin)); setHighlighted((current) => current === c.asin ? null : current) } else { setSeries((current) => [...current, c.asin]); setHighlighted(c.asin) } }} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] transition ${series.includes(c.asin) ? 'border-border opacity-40' : highlighted === c.asin ? 'border-cyan/50 bg-cyan/[0.1] text-cyan' : 'border-white/10 bg-white/[0.03]'}`}><span className="size-1.5 rounded-full" style={{ background: COLORS[i % 4] }} />{c.brand.split(' ')[0]}</button>)}</div>
-          <div className="h-64 sm:h-72"><ResponsiveContainer width="100%" height="100%"><ComposedChart key={range} data={history} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <div
+            className="relative h-64 overflow-hidden rounded-xl sm:h-72"
+            style={{ background: 'radial-gradient(260px circle at var(--cursor-x, 50%) var(--cursor-y, 50%), oklch(0.8 0.13 210 / 0.08), transparent 76%)' }}
+            onPointerMove={(event) => {
+              const bounds = event.currentTarget.getBoundingClientRect()
+              event.currentTarget.style.setProperty('--cursor-x', `${event.clientX - bounds.left}px`)
+              event.currentTarget.style.setProperty('--cursor-y', `${event.clientY - bounds.top}px`)
+            }}
+            onPointerLeave={() => setHoveredSeries(null)}
+          ><ResponsiveContainer width="100%" height="100%"><ComposedChart key={range} data={history} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} onMouseMove={(state) => {
+            const activeKey = (state as unknown as { activePayload?: { dataKey?: unknown }[] }).activePayload?.find((item) => item.dataKey !== 'target')?.dataKey
+            if (typeof activeKey === 'string') setHoveredSeries((current) => current === activeKey ? current : activeKey)
+          }}>
             <CartesianGrid stroke="oklch(1 0 0 / 0.06)" vertical={false} /><XAxis dataKey="date" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} axisLine={false} tickLine={false} width={52} tickFormatter={(v) => `₹${v}`} domain={['dataMin - 200', 'dataMax + 200']} />
-            <Tooltip {...chartTooltipStyle} labelFormatter={(label) => `Date · ${label}`} formatter={(v, name) => [inr(Number(v)), name]} /><ReferenceLine y={result.request.targetPrice} stroke="var(--foreground)" strokeDasharray="5 5" strokeOpacity={0.65} />
-            {result.competitors.map((c, i) => <Line key={c.asin} type="monotone" dataKey={c.asin} name={c.brand} stroke={COLORS[i % 4]} strokeWidth={highlighted === c.asin ? 3 : 2} strokeOpacity={highlighted && highlighted !== c.asin ? 0.4 : 1} dot={false} hide={series.includes(c.asin)} isAnimationActive animationDuration={850} activeDot={{ r: 4 }} />)}
+            <Tooltip {...chartTooltipStyle} cursor={{ stroke: 'var(--cyan)', strokeWidth: 1.5, strokeDasharray: '3 4' }} labelFormatter={(label) => `Date · ${label}`} formatter={(v, name) => [inr(Number(v)), name]} /><ReferenceLine y={result.request.targetPrice} stroke="var(--foreground)" strokeDasharray="5 5" strokeOpacity={0.65} />
+            {result.competitors.map((c, i) => <Line key={c.asin} type="monotone" dataKey={c.asin} name={c.brand} stroke={COLORS[i % 4]} strokeWidth={activeSeries === c.asin ? 3 : 2} strokeOpacity={activeSeries && activeSeries !== c.asin ? 0.32 : 1} dot={false} hide={series.includes(c.asin)} isAnimationActive animationDuration={850} activeDot={{ r: 5, fill: COLORS[i % 4], stroke: 'var(--cyan)', strokeWidth: 2, className: 'drop-shadow-[0_0_7px_var(--cyan)]' }} />)}
             <Line type="monotone" dataKey="target" name="Target price" stroke="var(--foreground)" strokeDasharray="5 5" strokeWidth={1.5} dot={false} />
           </ComposedChart></ResponsiveContainer></div>
           <div className="mt-2 flex flex-wrap gap-4 text-[10px] text-muted-foreground"><span className="flex items-center gap-1.5"><span className="h-px w-4 border-t border-dashed border-foreground"/>Target selling price</span><span className="flex items-center gap-1.5"><span className="h-px w-4 bg-cyan"/>Competitor observed prices</span></div>
