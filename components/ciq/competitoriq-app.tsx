@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Radar, ShieldCheck, LineChart, Users, BrainCircuit } from 'lucide-react'
 import type { AnalysisRequest, AnalysisResult } from '@/lib/types'
-import { buildDemoAnalysis, DEMO_REQUEST } from '@/lib/demo-data'
 import { AnalysisForm } from './analysis-form'
 import { AnalysisLoading } from './analysis-loading'
 import { Dashboard } from './dashboard'
@@ -66,13 +66,12 @@ export function CompetitorIQApp() {
               Agents online
             </span>
             {stage.name === 'form' && (
-              <button
-                type="button"
-                onClick={() => setStage({ name: 'result', result: buildDemoAnalysis(DEMO_REQUEST) })}
+              <Link
+                href="/dashboard"
                 className="rounded-lg border border-input bg-white/[0.04] px-3 py-1.5 text-xs font-medium transition hover:bg-white/10"
               >
                 View demo dashboard
-              </button>
+              </Link>
             )}
           </div>
         </div>
