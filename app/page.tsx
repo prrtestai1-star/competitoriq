@@ -1,5 +1,5 @@
-import { CompetitorIQApp } from '@/components/ciq/competitoriq-app'
+import { IntelligenceWorkspace } from '@/components/ciq/intelligence-workspace'
 
 export default function Page() {
-  return <CompetitorIQApp />
+  return <IntelligenceWorkspace />
 }

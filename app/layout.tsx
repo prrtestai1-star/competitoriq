@@ -7,9 +7,9 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'COMPETITORIQ – AI Agent Competitor Intelligence',
+  title: 'COMPETITORIQ – Market Intelligence Dashboard',
   description:
-    'AI-powered competitor, price and market intelligence for Amazon India sellers. Analyse competitors, forecast prices and get strategic launch recommendations.',
+    'Evidence-backed product, pricing, and market intelligence for e-commerce teams. View verified analysis reports and competitive strategy.',
   generator: 'v0.app',
   icons: {
     icon: [

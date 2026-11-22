@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import { DemoDashboard } from '@/components/ciq/demo-dashboard'
-import { buildDemoAnalysis, DEMO_REQUEST } from '@/lib/demo-data'
+import { IntelligenceWorkspace } from '@/components/ciq/intelligence-workspace'
 
 export const metadata: Metadata = {
-  title: 'Demo Intelligence Dashboard | COMPETITORIQ',
-  description: 'Explore the COMPETITORIQ market intelligence dashboard with clearly labeled illustrative sample data.',
+  title: 'Intelligence Dashboard | COMPETITORIQ',
+  description: 'View evidence-backed market intelligence and analysis reports in COMPETITORIQ.',
 }
 
 export default function DashboardPage() {
-  return <DemoDashboard result={buildDemoAnalysis(DEMO_REQUEST)} />
+  return <IntelligenceWorkspace />
 }
