@@ -76,7 +76,9 @@ export async function POST(request: Request) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(process.env.N8N_API_KEY ? { Authorization: `Bearer ${process.env.N8N_API_KEY}` } : {}),
+       ...(process.env.N8N_API_GATEWAY_KEY
+  ? { 'X-API-Key': process.env.N8N_API_GATEWAY_KEY }
+  : {}),
       },
       body: JSON.stringify(data),
       signal: AbortSignal.timeout(120_000),
