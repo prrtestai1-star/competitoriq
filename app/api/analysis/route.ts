@@ -80,7 +80,17 @@ export async function POST(request: Request) {
   ? { 'X-API-Key': process.env.N8N_API_GATEWAY_KEY }
   : {}),
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+  product_name: data.productName,
+  marketplace: data.marketplace,
+  category: data.category,
+  target_price: data.targetPrice,
+  currency: 'INR',
+  competitor_asins: data.competitorAsins,
+  asin: data.asin ?? '',
+  email: data.email,
+  description: data.description ?? '',
+}),
       signal: AbortSignal.timeout(120_000),
       cache: 'no-store',
     })
