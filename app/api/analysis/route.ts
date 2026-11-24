@@ -95,9 +95,23 @@ export async function POST(request: Request) {
       cache: 'no-store',
     })
 
-    if (!response.ok) {
-      return NextResponse.json({ error: 'The analysis service returned an error. Please try again.' }, { status: 502 })
-    }
+  if (!response.ok) {
+  const gatewayError = await response.text()
+
+  console.error('N8N GATEWAY ERROR:', {
+    status: response.status,
+    response: gatewayError.slice(0, 2000),
+  })
+
+  return NextResponse.json(
+    {
+      error: 'n8n gateway failed',
+      gatewayStatus: response.status,
+      details: gatewayError.slice(0, 1000),
+    },
+    { status: 502 }
+  )
+}
 
     const result = (await response.json()) as AnalysisResult
     return NextResponse.json({ ...result, source: 'live', request: data })
