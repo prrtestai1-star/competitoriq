@@ -124,6 +124,59 @@ function ReportMeters({ content }: { content: string }) {
   )
 }
 
+
+const AGENT_VISUALS = [
+  { id: 'AG01', title: 'Product intelligence', kind: 'orbit', color: '#67e8f9' },
+  { id: 'AG02', title: 'Competitor & pricing', kind: 'radar', color: '#c4b5fd' },
+  { id: 'AG03', title: 'Customer voice', kind: 'wave', color: '#6ee7b7' },
+  { id: 'AG04', title: 'Market opportunities', kind: 'network', color: '#fbbf24' },
+  { id: 'AG05', title: 'Strategy & recommendations', kind: 'route', color: '#fb8bb5' },
+] as const
+
+function AgentMotionPanel({ content }: { content: string }) {
+  return (
+    <section className="space-y-4">
+      <div><p className="font-mono text-[10px] uppercase tracking-[.24em] text-cyan">Autonomous agent systems</p><h2 className="mt-1 text-xl font-semibold">Five intelligence engines</h2><p className="mt-1 text-xs text-slate-500">Hover or tap a panel to activate its visual sequence. Status is inferred from the report text, not from animation.</p></div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {AGENT_VISUALS.map((agent) => {
+          const index = content.search(new RegExp(agent.id, 'i'))
+          const excerpt = index >= 0 ? content.slice(index, index + 700) : ''
+          const limited = /failed|error|needs.?input|not retrieved|no data/i.test(excerpt)
+          return (
+            <article key={agent.id} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#081526] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:shadow-[0_18px_55px_-25px_rgba(34,211,238,.35)]">
+              <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-[10px] tracking-[.22em]" style={{color:agent.color}}>{agent.id} / NODE</p><h3 className="mt-2 text-sm font-semibold text-white">{agent.title}</h3></div><span className={'rounded-full border px-2 py-1 text-[9px] uppercase tracking-wider ' + (limited ? 'border-amber-400/30 text-amber-300' : excerpt ? 'border-emerald-400/30 text-emerald-300' : 'border-slate-500/30 text-slate-400')}>{limited ? 'Limited' : excerpt ? 'Report found' : 'Not reported'}</span></div>
+              <button type="button" aria-label={'Activate ' + agent.id + ' animation'} className="relative mt-5 flex h-36 w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#050e1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
+                {agent.kind === 'orbit' && <><div className="absolute size-24 rounded-full border border-dashed group-hover:animate-spin" style={{borderColor:agent.color,animationDuration:'9s'}}/><div className="absolute size-16 rounded-full border" style={{borderColor:agent.color+'99'}}/><div className="size-4 rounded-full shadow-[0_0_22px_currentColor]" style={{background:agent.color,color:agent.color}}/><span className="absolute left-[28%] top-[24%] size-2 rounded-full animate-ping" style={{background:agent.color}}/></>}
+                {agent.kind === 'radar' && <><div className="absolute size-28 rounded-full border" style={{borderColor:agent.color+'70'}}/><div className="absolute size-20 rounded-full border border-dashed" style={{borderColor:agent.color+'80'}}/><div className="absolute size-12 rounded-full border" style={{borderColor:agent.color}}/><div className="absolute h-14 w-14 origin-bottom rounded-t-full opacity-40 group-hover:animate-spin" style={{background:'conic-gradient(from 0deg, transparent, '+agent.color+')',animationDuration:'2s'}}/><div className="absolute h-px w-28 rotate-[-25deg]" style={{background:agent.color,boxShadow:'0 0 12px '+agent.color}}/></>}
+                {agent.kind === 'wave' && <div className="flex h-20 items-center gap-1">{Array.from({length:24},(_,i)=><span key={i} className="w-1 rounded-full" style={{height:(12+Math.abs(Math.sin(i*.75))*58)+'px',background:agent.color,animation:'ciq-agent-wave '+(.45+(i%5)*.12)+'s ease-in-out infinite alternate',animationDelay:(i*25)+'ms'}}/>)}</div>}
+                {agent.kind === 'network' && <svg viewBox="0 0 240 120" className="h-full w-full"><g stroke={agent.color} strokeOpacity=".6" fill="none"><path d="M35 60 85 25 125 70 180 30 205 85 125 70 85 100 35 60" strokeDasharray="4 5"/></g>{[[35,60],[85,25],[125,70],[180,30],[205,85],[85,100]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" fill={agent.color}><animate attributeName="r" values="3;6;3" dur={(1+i*.2)+'s'} repeatCount="indefinite"/></circle>)}</svg>}
+                {agent.kind === 'route' && <div className="relative h-20 w-4/5"><div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed" style={{borderColor:agent.color}}/><span className="absolute left-0 top-1/2 -translate-y-1/2 text-xl transition-all duration-1000 group-hover:left-[calc(100%-24px)]">🚗</span><span className="absolute right-0 top-1/2 size-3 -translate-y-1/2 rounded-full border-2" style={{borderColor:agent.color}}/></div>}
+              </button>
+              <p className="mt-3 text-xs leading-5 text-slate-400">{excerpt ? excerpt.replace(/\\s+/g,' ').slice(0,190)+'…' : 'No dedicated output for this agent was identified in the report.'}</p>
+            </article>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function RecommendationMotion({ content }: { content: string }) {
+  const index = content.search(/recommendation|immediate actions|strategic opportunities/i)
+  const excerpt = index >= 0 ? content.slice(index,index+420) : ''
+  return <section className="rounded-2xl border border-pink-300/20 bg-gradient-to-br from-[#101427] to-[#071323] p-5 md:p-7">
+    <p className="font-mono text-[10px] uppercase tracking-[.24em] text-pink-300">Decision pathway</p><h2 className="mt-1 text-xl font-semibold">Recommendation route</h2>
+    <div className="group relative mt-6 h-28 overflow-hidden rounded-xl border border-white/10 bg-[#050d19]">
+      <div className="absolute inset-x-5 top-1/2 border-t-2 border-dashed border-pink-300/50"/>
+      <span className="absolute left-[8%] top-1/2 size-3 -translate-y-1/2 rounded-full bg-cyan shadow-[0_0_15px_#67e8f9]"/>
+      <span className="absolute right-[8%] top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-pink-300"/>
+      <span className="absolute left-[8%] top-1/2 -translate-y-1/2 text-2xl transition-all duration-1000 group-hover:left-[84%]">🚗</span>
+      <span className="absolute inset-0 flex items-center justify-center font-mono text-[9px] tracking-[.2em] text-pink-200/50">HOVER OR TAP TO DRIVE THE STRATEGY PATH</span>
+    </div>
+    <p className="mt-4 text-sm leading-6 text-slate-300">{excerpt ? excerpt.replace(/\\s+/g,' ').slice(0,320) : 'No recommendation section was detected in the report.'}</p>
+  </section>
+}
+
 function ReportBody({ content }: { content: string }) {
   const lines = content.split(/\r?\n/)
   return (
@@ -160,6 +213,7 @@ export function LiveReportDashboard({ data, onReset }: { data: LiveReportData; o
 
       <IntelligenceField />
       <ReportMeters content={data.report.outputText} />
+      <AgentMotionPanel content={data.report.outputText} />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="glass rounded-2xl border border-border p-5 md:col-span-1">
@@ -180,6 +234,7 @@ export function LiveReportDashboard({ data, onReset }: { data: LiveReportData; o
         </div>
       </section>
 
+      <RecommendationMotion content={data.report.outputText} />
       <section className="rounded-2xl border border-cyan/20 bg-gradient-to-br from-cyan/[0.08] via-card to-violet/[0.06] p-5 md:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-cyan" /> Consolidated intelligence report</div>
