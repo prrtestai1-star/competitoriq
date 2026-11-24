@@ -74,18 +74,18 @@ function IntelligenceField() {
 }
 
 function ReportBody({ content }: { content: string }) {
-  const lines = content.split(/\\r?\\n/)
+  const lines = content.split(/\r?\n/)
   return (
     <div className="space-y-3 text-sm leading-7 text-foreground/90">
       {lines.map((line, index) => {
         const value = line.trim()
         if (!value || value === '---') return null
-        if (value.startsWith('# ')) return <h2 key={index} className="border-b border-border pb-3 pt-5 text-xl font-semibold tracking-tight">{value.replace(/^#\\s*/, '')}</h2>
-        if (value.startsWith('## ')) return <h3 key={index} className="pt-5 text-lg font-semibold text-cyan">{value.replace(/^##\\s*/, '')}</h3>
-        if (value.startsWith('### ')) return <h4 key={index} className="pt-3 font-semibold">{value.replace(/^###\\s*/, '')}</h4>
-        if (/^[-*]\\s/.test(value)) return <p key={index} className="pl-4 before:mr-2 before:text-cyan before:content-['•']">{value.replace(/^[-*]\\s*/, '').replace(/\\*\\*/g, '')}</p>
-        if (/^\\d+\\.\\s/.test(value)) return <p key={index} className="pl-2">{value.replace(/\\*\\*/g, '')}</p>
-        return <p key={index}>{value.replace(/\\*\\*/g, '').replace(/\\*/g, '')}</p>
+        if (value.startsWith('# ')) return <h2 key={index} className="border-b border-border pb-3 pt-5 text-xl font-semibold tracking-tight">{value.replace(/^#\s*/, '')}</h2>
+        if (value.startsWith('## ')) return <h3 key={index} className="pt-5 text-lg font-semibold text-cyan">{value.replace(/^##\s*/, '')}</h3>
+        if (value.startsWith('### ')) return <h4 key={index} className="pt-3 font-semibold">{value.replace(/^###\s*/, '')}</h4>
+        if (/^[-*]\s/.test(value)) return <p key={index} className="pl-4 before:mr-2 before:text-cyan before:content-['•']">{value.replace(/^[-*]\s*/, '').replace(/\*\*/g, '')}</p>
+        if (/^\d+\.\s/.test(value)) return <p key={index} className="pl-2">{value.replace(/\*\*/g, '')}</p>
+        return <p key={index}>{value.replace(/\*\*/g, '').replace(/\*/g, '')}</p>
       })}
     </div>
   )
