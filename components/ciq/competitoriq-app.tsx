@@ -8,7 +8,11 @@ import { AnalysisForm } from './analysis-form'
 import { AnalysisLoading } from './analysis-loading'
 import { Dashboard } from './dashboard'
 
-type Stage = { name: 'form'; error?: string } | { name: 'loading'; productName: string } | { name: 'result'; result: AnalysisResult }
+type Stage =
+  | { name: 'form'; error?: string }
+  | { name: 'loading'; productName: string }
+  | { name: 'accepted'; analysisId: string; productName: string; message: string }
+  | { name: 'result'; result: AnalysisResult }
 
 const MIN_LOADING_MS = 4000
 
