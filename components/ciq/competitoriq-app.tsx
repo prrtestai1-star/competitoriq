@@ -46,7 +46,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export function CompetitorIQApp() {
   const [stage, setStage] = useState<Stage>({ name: 'form' })
 
-  async function checkReport(analysisId: string, attempts = 20) {
+  async function checkReport(analysisId: string, attempts = 150) {
     setStage((current) => current.name === 'accepted' ? { ...current, checking: true } : current)
     for (let attempt = 0; attempt < attempts; attempt += 1) {
       try {
@@ -147,7 +147,7 @@ export function CompetitorIQApp() {
             <p className="mt-3 text-muted-foreground">{stage.message}</p>
             <p className="mt-4 text-sm text-muted-foreground">Product: {stage.productName}</p>
             <p className="mt-2 break-all text-xs text-muted-foreground">Analysis ID: {stage.analysisId}</p>
-            <p className="mt-5 text-sm">{stage.checking ? 'Checking Supabase for your saved Chief Intelligence Agent report…' : 'Your report has not appeared yet. You can check again.'}</p>
+            <p className="mt-5 text-sm">{stage.checking ? 'Waiting for the workflow to save its report. Successful saved agent outputs will be shown as soon as they are available…' : 'Your report has not appeared yet. You can check again.'}</p>
             <button type="button" disabled={stage.checking} onClick={() => void checkReport(stage.analysisId)} className="mt-6 rounded-lg bg-cyan px-5 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50">
               {stage.checking ? 'Checking report…' : 'Check report again'}
             </button>
