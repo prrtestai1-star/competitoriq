@@ -152,7 +152,7 @@ function AgentMotionPanel({ content }: { content: string }) {
                 {agent.kind === 'network' && <svg viewBox="0 0 240 120" className="h-full w-full"><g stroke={agent.color} strokeOpacity=".6" fill="none"><path d="M35 60 85 25 125 70 180 30 205 85 125 70 85 100 35 60" strokeDasharray="4 5"/></g>{[[35,60],[85,25],[125,70],[180,30],[205,85],[85,100]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" fill={agent.color}><animate attributeName="r" values="3;6;3" dur={(1+i*.2)+'s'} repeatCount="indefinite"/></circle>)}</svg>}
                 {agent.kind === 'route' && <div className="relative h-20 w-4/5"><div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed" style={{borderColor:agent.color}}/><span className="absolute left-0 top-1/2 -translate-y-1/2 text-xl transition-all duration-1000 group-hover:left-[calc(100%-24px)]">🚗</span><span className="absolute right-0 top-1/2 size-3 -translate-y-1/2 rounded-full border-2" style={{borderColor:agent.color}}/></div>}
               </button>
-              <p className="mt-3 text-xs leading-5 text-slate-400">{excerpt ? excerpt.replace(/\\s+/g,' ').slice(0,190)+'…' : 'No dedicated output for this agent was identified in the report.'}</p>
+              <p className="mt-3 text-xs leading-5 text-slate-400">{excerpt ? excerpt.replace(/\s+/g,' ').slice(0,190)+'…' : 'No dedicated output for this agent was identified in the report.'}</p>
             </article>
           )
         })}
@@ -173,7 +173,7 @@ function RecommendationMotion({ content }: { content: string }) {
       <span className="absolute left-[8%] top-1/2 -translate-y-1/2 text-2xl transition-all duration-1000 group-hover:left-[84%]">🚗</span>
       <span className="absolute inset-0 flex items-center justify-center font-mono text-[9px] tracking-[.2em] text-pink-200/50">HOVER OR TAP TO DRIVE THE STRATEGY PATH</span>
     </div>
-    <p className="mt-4 text-sm leading-6 text-slate-300">{excerpt ? excerpt.replace(/\\s+/g,' ').slice(0,320) : 'No recommendation section was detected in the report.'}</p>
+    <p className="mt-4 text-sm leading-6 text-slate-300">{excerpt ? excerpt.replace(/\s+/g,' ').slice(0,320) : 'No recommendation section was detected in the report.'}</p>
   </section>
 }
 
