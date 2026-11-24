@@ -75,62 +75,32 @@ function IntelligenceField() {
 
 
 function ReportMeter({ label, value, detail, accent }: { label: string; value: number; detail: string; accent: 'cyan' | 'violet' | 'emerald' }) {
-  const [pointerAngle, setPointerAngle] = useState<number | null>(null)
-  const [tracking, setTracking] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [touchPinned, setTouchPinned] = useState(false)
   const colors = { cyan: '#67e8f9', violet: '#c4b5fd', emerald: '#6ee7b7' }
   const color = colors[accent]
   const safeValue = Math.max(0, Math.min(100, value))
-  const readingAngle = pointerAngle ?? (-180 + safeValue * 1.8)
-
-  function trackPointer(event: React.PointerEvent<SVGSVGElement>) {
-    if (event.pointerType === 'touch') return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = ((event.clientX - rect.left) / rect.width) * 120
-    const y = ((event.clientY - rect.top) / rect.height) * 82
-    const degrees = Math.atan2(y - 70, x - 60) * 180 / Math.PI
-    setPointerAngle(Math.max(-180, Math.min(0, degrees)))
-    setTracking(true)
-  }
-
+  const engaged = hovered || touchPinned
+  const angle = engaged ? -90 + safeValue * 1.8 : -90
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#101b2d] via-[#0c192a] to-[#091322] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_18px_55px_-24px_rgba(34,211,238,.5)]">
       <div className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full opacity-15 blur-2xl" style={{ background: color }} />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px)', backgroundSize: '24px 24px' }} />
       <div className="relative flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">{label}</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums text-white">{Math.round(safeValue)}<span className="text-base text-slate-500">%</span></p>
-          <p className="mt-1 max-w-[180px] text-xs leading-5 text-slate-400">{detail}</p>
-          <p className="mt-3 font-mono text-[9px] uppercase tracking-[.18em]" style={{ color }}>{tracking ? 'Pointer lock · engaged' : 'Hover dial to scan'}</p>
-        </div>
-        <div className="relative w-32 shrink-0">
-          <svg viewBox="0 0 120 88" role="img" aria-label={label + ' interactive meter: ' + Math.round(safeValue) + ' percent'} className="w-full touch-pan-y select-none" onPointerMove={trackPointer} onPointerEnter={() => setTracking(true)} onPointerLeave={() => { setTracking(false); setPointerAngle(null) }}>
-            <defs>
-              <linearGradient id={'meter-' + accent} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor={color} stopOpacity=".45" /><stop offset="100%" stopColor={color} /></linearGradient>
-              <filter id={'glow-' + accent} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-            </defs>
-            <path d="M 10 70 A 50 50 0 0 1 110 70" fill="none" stroke="rgba(148,163,184,.16)" strokeWidth="8" strokeLinecap="round" />
-            <path d="M 10 70 A 50 50 0 0 1 110 70" fill="none" stroke={'url(#meter-' + accent + ')'} strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray={safeValue + ' 100'} />
-            {Array.from({ length: 11 }, (_, i) => {
-              const a = (-180 + i * 18) * Math.PI / 180
-              const x1 = 60 + Math.cos(a) * 39
-              const y1 = 70 + Math.sin(a) * 39
-              const x2 = 60 + Math.cos(a) * 45
-              const y2 = 70 + Math.sin(a) * 45
-              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(203,213,225,.45)" strokeWidth="1.2" />
-            })}
-            <line x1="60" y1="70" x2="60" y2="23" stroke={color} strokeWidth="2.4" strokeLinecap="round" filter={'url(#glow-' + accent + ')'} transform={'rotate(' + readingAngle + ' 60 70)'} className="transition-transform duration-100 ease-out" />
-            <circle cx="60" cy="70" r="5.5" fill={color} filter={'url(#glow-' + accent + ')'} />
-            <circle cx="60" cy="70" r="2" fill="#071323" />
-            <text x="60" y="85" textAnchor="middle" fill="rgba(148,163,184,.75)" fontSize="6" letterSpacing="1.4">LIVE METER</text>
-            <circle cx="60" cy="70" r="48" fill="none" stroke={color} strokeOpacity=".12" strokeWidth="1" strokeDasharray="2 7"><animateTransform attributeName="transform" type="rotate" from="0 60 70" to="360 60 70" dur="18s" repeatCount="indefinite" /></circle>
+        <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums text-white">{Math.round(safeValue)}<span className="text-base text-slate-500">%</span></p><p className="mt-1 max-w-[180px] text-xs leading-5 text-slate-400">{detail}</p><p className="mt-3 font-mono text-[9px] uppercase tracking-[.18em]" style={{ color }}>{engaged ? 'Scan complete · reading locked' : 'Hover or tap dial to scan'}</p></div>
+        <button type="button" aria-label={label + ' meter: hover or tap to animate to ' + Math.round(safeValue) + ' percent'} onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true) }} onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false) }} onPointerDown={(event) => { if (event.pointerType !== 'mouse') setTouchPinned(v => !v) }} onBlur={() => setTouchPinned(false)} className="relative w-36 shrink-0 cursor-crosshair rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">
+          <svg viewBox="0 0 140 100" role="img" aria-hidden="true" className="w-full select-none overflow-visible">
+            <defs><linearGradient id={'meter-' + accent} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor={color} stopOpacity=".45"/><stop offset="100%" stopColor={color}/></linearGradient><filter id={'glow-' + accent} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <path d="M 15 78 A 55 55 0 0 1 125 78" fill="none" stroke="rgba(148,163,184,.2)" strokeWidth="9" strokeLinecap="round"/>
+            <path d="M 15 78 A 55 55 0 0 1 125 78" fill="none" stroke={'url(#meter-' + accent + ')'} strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={(engaged ? safeValue : 0) + ' 100'} className="transition-all duration-700 ease-out"/>
+            {Array.from({ length: 11 }, (_, i) => { const a = (-180 + i * 18) * Math.PI / 180; return <line key={i} x1={70 + Math.cos(a) * 43} y1={78 + Math.sin(a) * 43} x2={70 + Math.cos(a) * 49} y2={78 + Math.sin(a) * 49} stroke="rgba(203,213,225,.55)" strokeWidth="1.5"/> })}
+            <line x1="70" y1="78" x2="70" y2="25" stroke={color} strokeWidth="3.5" strokeLinecap="round" filter={'url(#glow-' + accent + ')'} transform={'rotate(' + angle + ' 70 78)'} className="transition-transform duration-700 ease-out"/>
+            <circle cx="70" cy="78" r="7" fill={color} filter={'url(#glow-' + accent + ')'} /><circle cx="70" cy="78" r="2.5" fill="#071323"/><text x="70" y="97" textAnchor="middle" fill="rgba(148,163,184,.75)" fontSize="7" letterSpacing="1.6">LIVE METER</text>
           </svg>
-        </div>
+        </button>
       </div>
     </div>
   )
 }
-
 function ReportMeters({ content }: { content: string }) {
   const words = content.trim().split(/\s+/).filter(Boolean).length
   const headings = (content.match(/^#{1,3}\s/gm) || []).length
