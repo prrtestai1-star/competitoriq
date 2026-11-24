@@ -70,7 +70,7 @@ export function CompetitorIQApp() {
                 href="/dashboard"
                 className="rounded-lg border border-input bg-white/[0.04] px-3 py-1.5 text-xs font-medium transition hover:bg-white/10"
               >
-                View demo dashboard
+                View intelligence dashboard
               </Link>
             )}
           </div>
