@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowLeft, Clock3, FileText, ShieldAlert, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, Clock3, FileText, ShieldAlert, Sparkles, Activity, Radar, Crosshair } from 'lucide-react'
 
 type LiveReportData = {
   analysis: {
@@ -22,19 +23,69 @@ type LiveReportData = {
   analysisStatus: string
 }
 
+function IntelligenceField() {
+  const [pointer, setPointer] = useState({ x: 50, y: 50 })
+  const [active, setActive] = useState(false)
+  const angle = (pointer.x - 50) * 1.45
+  return (
+    <section
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        setPointer({
+          x: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)),
+          y: Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)),
+        })
+      }}
+      onPointerEnter={() => setActive(true)}
+      onPointerLeave={() => { setActive(false); setPointer({ x: 50, y: 50 }) }}
+      className="relative isolate overflow-hidden rounded-3xl border border-cyan/20 bg-[#071323] px-6 py-7 shadow-[0_25px_90px_-35px_rgba(34,211,238,.25)] md:px-9"
+    >
+      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(103,232,249,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(103,232,249,.08) 1px,transparent 1px)', backgroundSize: '34px 34px' }} />
+      <div className="pointer-events-none absolute -inset-24 opacity-70 transition-transform duration-200" style={{ background: 'radial-gradient(420px circle at ' + pointer.x + '% ' + pointer.y + '%, rgba(34,211,238,.18), transparent 65%)' }} />
+      <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_320px]">
+        <div className="max-w-xl">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.25em] text-cyan"><Activity className="size-4" /> Intelligence interface</div>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">Market signal monitor</h2>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300">Explore the live intelligence environment. Move your pointer across this panel to steer the scanner and illuminate the radar field.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <div className="rounded-xl border border-cyan/20 bg-cyan/[0.07] px-4 py-3"><div className="text-[10px] uppercase tracking-wider text-slate-400">Agent status</div><div className="mt-1 flex items-center gap-2 text-sm font-semibold text-white"><span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" /> Connected</div></div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"><div className="text-[10px] uppercase tracking-wider text-slate-400">Pointer tracking</div><div className="mt-1 text-sm font-semibold text-white">{active ? 'Active · ' + Math.round(pointer.x) + '% / ' + Math.round(pointer.y) + '%' : 'Standby'}</div></div>
+          </div>
+          <p className="mt-5 text-[11px] text-slate-500">Visual interaction only — the scanner position is not a market score or investment signal.</p>
+        </div>
+        <div className="relative mx-auto flex aspect-square w-full max-w-[290px] items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-cyan/20" />
+          <div className="absolute inset-[9%] rounded-full border border-cyan/20" />
+          <div className="absolute inset-[19%] rounded-full border border-dashed border-cyan/25" />
+          <div className="absolute inset-[29%] rounded-full border border-cyan/20" />
+          <div className="absolute inset-[39%] rounded-full border border-cyan/25 bg-cyan/[0.04]" />
+          <div className="absolute inset-0 rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg, rgba(34,211,238,.02) 230deg, rgba(34,211,238,.28) 300deg, transparent 360deg)', transform: 'rotate(' + (pointer.x * 2.4) + 'deg)', transition: 'transform 180ms ease-out' }} />
+          <div className="absolute left-1/2 top-1/2 h-[46%] w-px origin-bottom bg-gradient-to-t from-cyan via-cyan/70 to-transparent shadow-[0_0_12px_rgba(34,211,238,.9)]" style={{ transform: 'translate(-50%,-100%) rotate(' + angle + 'deg)', transition: 'transform 160ms ease-out' }} />
+          <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cyan bg-[#071323] shadow-[0_0_18px_rgba(34,211,238,.9)]" />
+          <div className="absolute left-[18%] top-[28%] size-2 rounded-full bg-violet-300 shadow-[0_0_15px_rgba(196,181,253,.9)]" />
+          <div className="absolute right-[20%] top-[37%] size-1.5 rounded-full bg-cyan shadow-[0_0_12px_rgba(34,211,238,.9)]" />
+          <div className="absolute bottom-[21%] left-[31%] size-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.9)]" />
+          <div className="relative z-10 text-center"><Radar className="mx-auto size-7 text-cyan" /><div className="mt-2 font-mono text-xs tracking-[.25em] text-white">SCANNING</div><div className="mt-1 text-[9px] uppercase tracking-widest text-slate-500">Pointer reactive</div></div>
+          <Crosshair className="absolute right-2 top-2 size-4 text-cyan/60" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ReportBody({ content }: { content: string }) {
-  const lines = content.split(/\r?\n/)
+  const lines = content.split(/\\r?\\n/)
   return (
     <div className="space-y-3 text-sm leading-7 text-foreground/90">
       {lines.map((line, index) => {
         const value = line.trim()
         if (!value || value === '---') return null
-        if (value.startsWith('# ')) return <h2 key={index} className="border-b border-border pb-3 pt-5 text-xl font-semibold tracking-tight">{value.replace(/^#\s*/, '')}</h2>
-        if (value.startsWith('## ')) return <h3 key={index} className="pt-5 text-lg font-semibold text-cyan">{value.replace(/^##\s*/, '')}</h3>
-        if (value.startsWith('### ')) return <h4 key={index} className="pt-3 font-semibold">{value.replace(/^###\s*/, '')}</h4>
-        if (/^[-*]\s/.test(value)) return <p key={index} className="pl-4 before:mr-2 before:text-cyan before:content-['•']">{value.replace(/^[-*]\s*/, '').replace(/\*\*/g, '')}</p>
-        if (/^\d+\.\s/.test(value)) return <p key={index} className="pl-2">{value.replace(/\*\*/g, '')}</p>
-        return <p key={index}>{value.replace(/\*\*/g, '').replace(/\*/g, '')}</p>
+        if (value.startsWith('# ')) return <h2 key={index} className="border-b border-border pb-3 pt-5 text-xl font-semibold tracking-tight">{value.replace(/^#\\s*/, '')}</h2>
+        if (value.startsWith('## ')) return <h3 key={index} className="pt-5 text-lg font-semibold text-cyan">{value.replace(/^##\\s*/, '')}</h3>
+        if (value.startsWith('### ')) return <h4 key={index} className="pt-3 font-semibold">{value.replace(/^###\\s*/, '')}</h4>
+        if (/^[-*]\\s/.test(value)) return <p key={index} className="pl-4 before:mr-2 before:text-cyan before:content-['•']">{value.replace(/^[-*]\\s*/, '').replace(/\\*\\*/g, '')}</p>
+        if (/^\\d+\\.\\s/.test(value)) return <p key={index} className="pl-2">{value.replace(/\\*\\*/g, '')}</p>
+        return <p key={index}>{value.replace(/\\*\\*/g, '').replace(/\\*/g, '')}</p>
       })}
     </div>
   )
@@ -55,6 +106,8 @@ export function LiveReportDashboard({ data, onReset }: { data: LiveReportData; o
           <ArrowLeft className="size-4" /> New analysis
         </button>
       </header>
+
+      <IntelligenceField />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="glass rounded-2xl border border-border p-5 md:col-span-1">
