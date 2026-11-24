@@ -46,27 +46,47 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export function CompetitorIQApp() {
   const [stage, setStage] = useState<Stage>({ name: 'form' })
 
-  async function checkReport(analysisId: string, attempts = 150) {
+  async function checkReport(analysisId: string) {
     setStage((current) => current.name === 'accepted' ? { ...current, checking: true } : current)
-    for (let attempt = 0; attempt < attempts; attempt += 1) {
+
+    // n8n agent runs can legitimately take 10+ minutes. Keep polling until
+    // the persisted report is available; never abandon a valid analysis due
+    // to a frontend timer. Back off gently to avoid unnecessary requests.
+    let attempt = 0
+    while (true) {
       try {
-        const response = await fetch(`/api/analysis/${encodeURIComponent(analysisId)}`, { cache: 'no-store' })
+        const response = await fetch(`/api/analysis/${encodeURIComponent(analysisId)}`, {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(15000),
+        })
         const body = await response.json() as ReportData & { error?: string }
+
         if (response.ok && body.ready && body.report?.outputText) {
           setStage({ name: 'result', data: body as ReportData & { report: NonNullable<ReportData['report']> } })
           window.scrollTo({ top: 0, behavior: 'smooth' })
           return
         }
-        if (!response.ok && response.status !== 404) throw new Error(body.error || 'Unable to retrieve report.')
-      } catch (error) {
-        if (attempt === attempts - 1) {
-          setStage({ name: 'accepted', analysisId, productName: 'your product', message: error instanceof Error ? error.message : 'Report retrieval failed.', checking: false })
+
+        // Invalid IDs and deleted records are terminal; temporary service
+        // errors and reports not yet written are retried.
+        if (response.status === 400 || response.status === 404) {
+          setStage({
+            name: 'accepted',
+            analysisId,
+            productName: 'your product',
+            message: body.error || 'This analysis record could not be found.',
+            checking: false,
+          })
           return
         }
+      } catch {
+        // Network interruptions/timeouts are transient while n8n is running.
       }
-      if (attempt < attempts - 1) await pause(3000)
+
+      attempt += 1
+      const delay = Math.min(10000, 2500 + Math.floor(attempt / 4) * 1000)
+      await pause(delay)
     }
-    setStage((current) => current.name === 'accepted' ? { ...current, checking: false } : current)
   }
 
   async function runAnalysis(request: AnalysisRequest) {
