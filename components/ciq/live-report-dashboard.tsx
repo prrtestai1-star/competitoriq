@@ -73,6 +73,64 @@ function IntelligenceField() {
   )
 }
 
+
+function ReportMeter({ label, value, detail, accent }: { label: string; value: number; detail: string; accent: 'cyan' | 'violet' | 'emerald' }) {
+  const [hover, setHover] = useState(0)
+  const colors = { cyan: '#67e8f9', violet: '#c4b5fd', emerald: '#6ee7b7' }
+  const color = colors[accent]
+  const angle = -90 + Math.max(0, Math.min(100, value + hover)) * 1.8
+  return (
+    <div
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        const x = (event.clientX - rect.left) / rect.width
+        setHover((x - 0.5) * 10)
+      }}
+      onPointerLeave={() => setHover(0)}
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#101b2d] to-[#091322] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_18px_45px_-24px_rgba(34,211,238,.45)]"
+    >
+      <div className="absolute -right-12 -top-12 size-36 rounded-full opacity-10 blur-2xl" style={{ background: color }} />
+      <div className="relative flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">{label}</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums text-white">{Math.round(value)}<span className="text-base text-slate-500">%</span></p>
+          <p className="mt-1 max-w-[180px] text-xs leading-5 text-slate-400">{detail}</p>
+        </div>
+        <div className="relative size-28 shrink-0">
+          <div className="absolute inset-0 rounded-full" style={{ background: 'conic-gradient(from 270deg, ' + color + ' 0deg, ' + color + ' ' + (value * 1.8) + 'deg, rgba(148,163,184,.13) ' + (value * 1.8) + 'deg, rgba(148,163,184,.13) 180deg, transparent 180deg)' }} />
+          <div className="absolute inset-[7px] rounded-full bg-[#0b1728]" />
+          <div className="absolute left-1/2 top-1/2 h-[42%] w-[2px] origin-bottom rounded-full shadow-[0_0_9px_currentColor]" style={{ color, background: color, transform: 'translate(-50%,-100%) rotate(' + angle + 'deg)', transition: 'transform 180ms ease-out' }} />
+          <div className="absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30" style={{ background: color, boxShadow: '0 0 12px ' + color }} />
+          <div className="absolute inset-x-0 bottom-4 text-center font-mono text-[8px] tracking-[.2em] text-slate-500">REPORT METER</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ReportMeters({ content }: { content: string }) {
+  const words = content.trim().split(/\\s+/).filter(Boolean).length
+  const headings = (content.match(/^#{1,3}\\s/gm) || []).length
+  const links = (content.match(/https?:\\/\\/[^\\s)]+/g) || []).length
+  const depth = Math.min(100, Math.round((words / 700) * 100))
+  const structure = Math.min(100, Math.round((headings / 8) * 100))
+  const sources = Math.min(100, Math.round((links / 5) * 100))
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="font-mono text-[10px] uppercase tracking-[.24em] text-cyan">Report diagnostics</p><h2 className="mt-1 text-xl font-semibold">Intelligence meters</h2></div>
+        <p className="text-[11px] text-slate-500">Pointer-reactive · calculated from this report</p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <ReportMeter label="Content depth" value={depth} detail={words.toLocaleString('en-IN') + ' words · relative to 700-word reference'} accent="cyan" />
+        <ReportMeter label="Section structure" value={structure} detail={headings + ' detected headings · relative to 8-section reference'} accent="violet" />
+        <ReportMeter label="Source links" value={sources} detail={links + ' URLs found in report · relative to 5-link reference'} accent="emerald" />
+      </div>
+      <p className="text-[10px] leading-4 text-slate-500">These meters describe report composition only. They are not market opportunity, pricing confidence, or agent accuracy scores.</p>
+    </section>
+  )
+}
+
 function ReportBody({ content }: { content: string }) {
   const lines = content.split(/\r?\n/)
   return (
@@ -108,6 +166,7 @@ export function LiveReportDashboard({ data, onReset }: { data: LiveReportData; o
       </header>
 
       <IntelligenceField />
+      <ReportMeters content={data.report.outputText} />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="glass rounded-2xl border border-border p-5 md:col-span-1">
