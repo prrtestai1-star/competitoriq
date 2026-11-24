@@ -40,7 +40,19 @@ export function CompetitorIQApp() {
       const wait = MIN_LOADING_MS - (Date.now() - started)
       if (wait > 0) await new Promise((r) => setTimeout(r, wait))
       if (!res.ok) return setStage({ name: 'form', error: body.error ?? 'Analysis failed. Please try again.' })
-      setStage({ name: 'result', result: body as AnalysisResult })
+      if (body.success && body.analysis_id) {
+  setStage({
+    name: 'accepted',
+    analysisId: body.analysis_id,
+    productName: request.productName,
+    message: body.message ?? 'Your analysis request has been accepted.',
+  })
+} else {
+  setStage({
+    name: 'form',
+    error: body.error ?? 'Unexpected response from analysis service.',
+  })
+}
     } catch {
       setStage({ name: 'form', error: 'Network error. Please check your connection and try again.' })
     }
@@ -107,7 +119,28 @@ export function CompetitorIQApp() {
             <AnalysisForm onSubmit={runAnalysis} error={stage.error} />
           </div>
         )}
-        {stage.name === 'loading' && <AnalysisLoading productName={stage.productName} />}
+        {stage.name === 'accepted' && (
+  <div className="mx-auto max-w-2xl rounded-2xl border border-emerald/30 bg-emerald/5 p-8 text-center">
+    <h2 className="text-2xl font-semibold">Analysis request accepted!</h2>
+    <p className="mt-3 text-muted-foreground">{stage.message}</p>
+    <p className="mt-4 text-sm text-muted-foreground">
+      Product: {stage.productName}
+    </p>
+    <p className="mt-2 text-xs text-muted-foreground">
+      Analysis ID: {stage.analysisId}
+    </p>
+    <p className="mt-5 text-sm">
+      Your AI agents are processing the research. Your report will appear when processing is complete.
+    </p>
+    <button
+      type="button"
+      onClick={() => setStage({ name: 'form' })}
+      className="mt-6 rounded-lg border border-input px-5 py-2"
+    >
+      Back to home
+    </button>
+  </div>
+)}
         {stage.name === 'result' && <Dashboard result={stage.result} onReset={() => setStage({ name: 'form' })} />}
       </main>
     </div>
