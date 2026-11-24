@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata } from 'next'\nimport { cookies } from 'next/headers'\nimport { createHmac, timingSafeEqual } from 'node:crypto'\nimport { DashboardLogin } from '@/components/ciq/dashboard-login'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,7 +77,7 @@ function formatDate(value: string) {
   }).format(new Date(value))
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage() {\n  const configuredPassword = process.env.DASHBOARD_ACCESS_PASSWORD\n  const cookieStore = await cookies()\n  const cookieValue = cookieStore.get('ciq_dashboard_session')?.value || ''\n  const expectedSession = configuredPassword\n    ? createHmac('sha256', configuredPassword).update('competitoriq-dashboard-session-v1').digest('hex')\n    : ''\n  const expectedBuffer = Buffer.from(expectedSession)\n  const actualBuffer = Buffer.from(cookieValue)\n  const isAuthenticated = Boolean(configuredPassword) && expectedBuffer.length === actualBuffer.length && timingSafeEqual(expectedBuffer, actualBuffer)\n  if (!isAuthenticated) return <DashboardLogin />
   let data: Awaited<ReturnType<typeof getLatestReport>> = null
   let error = ''
 
