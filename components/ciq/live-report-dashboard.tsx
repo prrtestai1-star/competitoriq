@@ -81,7 +81,9 @@ function ReportMeter({ label, value, detail, accent }: { label: string; value: n
   const color = colors[accent]
   const safeValue = Math.max(0, Math.min(100, value))
   const engaged = hovered || touchPinned
-  const angle = engaged ? -90 + safeValue * 1.8 : -90
+  // The gauge sweeps left-to-right across its 180° arc: 0% = left, 50% = top, 100% = right.
+  // On hover/touch, the needle moves to the report's actual percentage; on pointer leave it returns to zero.
+  const angle = engaged ? 90 - safeValue * 1.8 : 90
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#101b2d] via-[#0c192a] to-[#091322] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_18px_55px_-24px_rgba(34,211,238,.5)]">
       <div className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full opacity-15 blur-2xl" style={{ background: color }} />
@@ -93,8 +95,9 @@ function ReportMeter({ label, value, detail, accent }: { label: string; value: n
             <path d="M 15 78 A 55 55 0 0 1 125 78" fill="none" stroke="rgba(148,163,184,.2)" strokeWidth="9" strokeLinecap="round"/>
             <path d="M 15 78 A 55 55 0 0 1 125 78" fill="none" stroke={'url(#meter-' + accent + ')'} strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={(engaged ? safeValue : 0) + ' 100'} className="transition-all duration-700 ease-out"/>
             {Array.from({ length: 11 }, (_, i) => { const a = (-180 + i * 18) * Math.PI / 180; return <line key={i} x1={70 + Math.cos(a) * 43} y1={78 + Math.sin(a) * 43} x2={70 + Math.cos(a) * 49} y2={78 + Math.sin(a) * 49} stroke="rgba(203,213,225,.55)" strokeWidth="1.5"/> })}
-            <line x1="70" y1="78" x2="70" y2="25" stroke={color} strokeWidth="3.5" strokeLinecap="round" filter={'url(#glow-' + accent + ')'} transform={'rotate(' + angle + ' 70 78)'} className="transition-transform duration-700 ease-out"/>
-            <circle cx="70" cy="78" r="7" fill={color} filter={'url(#glow-' + accent + ')'} /><circle cx="70" cy="78" r="2.5" fill="#071323"/><text x="70" y="97" textAnchor="middle" fill="rgba(148,163,184,.75)" fontSize="7" letterSpacing="1.6">LIVE METER</text>
+            <line x1="70" y1="78" x2="70" y2="27" stroke={color} strokeWidth="4" strokeLinecap="round" filter={'url(#glow-' + accent + ')'} transform={'rotate(' + angle + ' 70 78)'} className="transition-transform duration-700 ease-out"/>
+            <circle cx="70" cy="78" r="8" fill={color} filter={'url(#glow-' + accent + ')'} /><circle cx="70" cy="78" r="3" fill="#071323"/>
+            <circle cx="70" cy="27" r="3.5" fill={color} filter={'url(#glow-' + accent + ')'} transform={'rotate(' + angle + ' 70 78)'} className="transition-transform duration-700 ease-out"/><text x="70" y="97" textAnchor="middle" fill="rgba(148,163,184,.75)" fontSize="7" letterSpacing="1.6">LIVE METER</text>
           </svg>
         </button>
       </div>
