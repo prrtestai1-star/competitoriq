@@ -111,7 +111,7 @@ function ReportMeter({ label, value, detail, accent }: { label: string; value: n
 function ReportMeters({ content }: { content: string }) {
   const words = content.trim().split(/\s+/).filter(Boolean).length
   const headings = (content.match(/^#{1,3}\s/gm) || []).length
-  const links = (content.match(/https?:\/\/[^\s)]+/g) || []).length
+  const links = (content.split('https://').length - 1) + (content.split('http://').length - 1)
   const depth = Math.min(100, Math.round((words / 700) * 100))
   const structure = Math.min(100, Math.round((headings / 8) * 100))
   const sources = Math.min(100, Math.round((links / 5) * 100))
