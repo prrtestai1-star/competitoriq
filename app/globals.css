@@ -363,3 +363,17 @@ html.ciq-motion-ready .dashboard-reveal.is-visible {
     break-inside: avoid;
   }
 }
+
+
+@keyframes ciq-agent-wave {
+  from { transform: scaleY(.35); opacity: .45; }
+  to { transform: scaleY(1.1); opacity: 1; }
+}
+@keyframes ciq-agent-pulse {
+  0%, 100% { opacity: .35; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group-hover\\:animate-spin,
+  .group-hover\\:animate-ping { animation: none !important; }
+}
