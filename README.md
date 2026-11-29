@@ -1,6 +1,7 @@
 # COMPETITORIQ — AI-Powered Competitor Intelligence Platform
 
-> A full-stack portfolio project exploring multi-agent AI orchestration for e-commerce and marketplace research.
+> Full-stack multi-agent AI application for e-commerce competitor research and market intelligence.
+
 
 **Repository:** https://github.com/prrtestai1-star/competitoriq  
 **Live application:** https://competitoriq-self.vercel.app  
